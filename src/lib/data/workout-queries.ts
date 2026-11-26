@@ -10,6 +10,7 @@ import { equivalentExerciseIds } from "../exercise-equivalents";
 import { estimateStrengthBurn } from "../calorie-burn";
 import { lookupUserBodyweight } from "./nutrition-queries";
 import { isReverseLoadExercise } from "../reverse-load-exercises";
+import { readSessionFeedback, saveSessionFeedback, emptySessionFeedback } from "../session-feedback";
 
 
 export type PersonalRecord = {
@@ -181,6 +182,12 @@ export async function saveWorkoutToCloud(workout: CompletedWorkout): Promise<voi
     }
   }
 
+  // Only replace feedback after both the session and its sets saved successfully.
+  try {
+    saveSessionFeedback(user.id, workout.workoutId, historyRow.id, workout.exerciseFeedback ?? emptySessionFeedback());
+  } catch (e) {
+    console.error("Could not cache session feedback:", e);
+  }
 
   // Evaluate auto-progression suggestions (double-progression model).
   try {
@@ -450,7 +457,21 @@ export async function fetchVolumeData(daysBack = 90): Promise<{ date: string; vo
   }));
 }
 
-export async function fetchLastSessionData(workoutId: string): Promise<Record<string, { reps: number; weight: number; rir: number | null }[]>> {
+export async function fetchLastSessionFeedback(workoutId: string) {
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) return emptySessionFeedback();
+  const { data, error } = await supabase.from("workout_history")
+    .select("id, date")
+    .eq("user_id", user.id)
+    .eq("workout_id", workoutId)
+    .order("date", { ascending: false })
+    .order("created_at", { ascending: false, nullsFirst: false })
+    .limit(1).maybeSingle();
+  if (error) throw error;
+  return readSessionFeedback(user.id, workoutId, data);
+}
+
+export async function fetchLastSessionData(workoutId: string): Promise<Record<string, { reps: number; weight: number; rir: number | null; setType?: string }[]>> {
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return {};
 
@@ -460,10 +481,11 @@ export async function fetchLastSessionData(workoutId: string): Promise<Record<st
     .eq("user_id", user.id)
     .eq("workout_id", workoutId)
     .order("date", { ascending: false })
+    .order("created_at", { ascending: false, nullsFirst: false })
     .limit(1)
     .maybeSingle();
 
-  const result: Record<string, { reps: number; weight: number; rir: number | null }[]> = {};
+  const result: Record<string, { reps: number; weight: number; rir: number | null; setType?: string }[]> = {};
 
   if (lastWorkout) {
     const { data: sets } = await supabase
@@ -480,6 +502,7 @@ export async function fetchLastSessionData(workoutId: string): Promise<Record<st
       if (!result[s.exercise_id]) result[s.exercise_id] = [];
       const rirVal = (s as { rir?: number | null }).rir;
       result[s.exercise_id].push({
+        setType: st,
         reps: s.reps,
         weight: Number(s.weight),
         rir: rirVal === undefined || rirVal === null ? null : Number(rirVal),

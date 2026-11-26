@@ -8,6 +8,7 @@ export const STORAGE_KEYS = {
   liveVersion: "ik-live-version",
   justUpdated: "ik-just-updated",
   autoSaveSession: (workoutId: string) => `ik-session-autosave-${workoutId}`,
+  workoutFeedback: (userId: string, workoutId: string) => `ik-workout-feedback-${userId}-${workoutId}`,
   statsBarVolumeWindow: (userId: string) => `ik-statsbar-volwin-${userId}`,
   aiInsightRefreshed: (userId: string, date: string) => `ik-ai-refresh-v3-${userId}-${date}`,
   dialBaseline: (userId: string, date: string) => `ik-dial-baseline-${userId}-${date}`,

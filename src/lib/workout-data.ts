@@ -41,6 +41,7 @@ export type CompletedWorkout = {
   sets: { exerciseId: string; originalExerciseId?: string; exerciseName?: string; reps: number; weight: number; setType?: "working" | "warmup" | "1rm_test"; rir?: number | null; targetRir?: string | null; targetReps?: number | null; targetWeight?: number | null; isPr?: boolean }[];
   effortRating?: number;    // 1-5 star rating
   sessionNotes?: string;    // notes for coach
+  exerciseFeedback?: import("./session-feedback").SessionFeedback;
   caloriesBurned?: number | null;
   startedAt?: string;       // ISO timestamp when session began (wall-clock gym start)
   avgHr?: number | null;    // bpm — manual entry now, Health Connect later

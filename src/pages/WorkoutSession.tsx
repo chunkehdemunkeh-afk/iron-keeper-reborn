@@ -4,7 +4,8 @@ import { useQueryClient } from "@tanstack/react-query";
 import { WORKOUTS, type CompletedWorkout, type Exercise } from "@/lib/workout-data";
 import { getAllCustomWorkouts } from "@/pages/WorkoutBuilder";
 import { HOME_WORKOUTS } from "@/lib/home-workouts";
-import { saveWorkoutToCloud, fetchLastSessionData, fetchExerciseLastData, fetchExerciseLastDataLike, upsertWorkoutDraftToCloud, deleteWorkoutDraftFromCloud, fetchWorkoutDraftFromCloud } from "@/lib/cloud-data";
+import { saveWorkoutToCloud, fetchLastSessionData, fetchLastSessionFeedback, fetchExerciseLastData, fetchExerciseLastDataLike, upsertWorkoutDraftToCloud, deleteWorkoutDraftFromCloud, fetchWorkoutDraftFromCloud } from "@/lib/cloud-data";
+import { sessionWeightRecommendations } from "@/lib/session-feedback";
 import { supabase } from "@/integrations/supabase/client";
 import { ArrowLeft, Check, Timer, ChevronDown, ChevronUp, Trophy, Play, RotateCcw, TrendingUp, TrendingDown, Shuffle, Star, MessageSquare, Plus, Flame, History, Search, Hand, Zap, Dumbbell, Target, HelpCircle, Trash2 } from "lucide-react";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
@@ -219,6 +220,7 @@ export default function WorkoutSession() {
   const [lastSessionData, setLastSessionData] = useState<Record<string, { reps: number; weight: number; rir: number | null }[]>>({});
   const [weightUpSuggestions, setWeightUpSuggestions] = useState<Record<string, number[]>>({});
   const [weightDownSuggestions, setWeightDownSuggestions] = useState<Record<string, number[]>>({});
+  const [previousWeightSuggestions, setPreviousWeightSuggestions] = useState({ weightUp: {} as Record<string, number[]>, weightDown: {} as Record<string, number[]> });
   const [addedAccessories, setAddedAccessories] = useState<string[]>([]);
   const [addedExercises, setAddedExercises] = useState<Exercise[]>([]);
   // IDs of exercises the user has explicitly removed from this session. Prevents
@@ -511,7 +513,15 @@ export default function WorkoutSession() {
   // Load last session data, notes, and weight-up suggestions
   useEffect(() => {
     if (!workout) return;
+    let cancelled = false;
+    setLastExerciseNotes({});
+    setPreviousWeightSuggestions({ weightUp: {}, weightDown: {} });
+    fetchLastSessionFeedback(workout.id).then(feedback => {
+      if (!cancelled) setLastExerciseNotes(feedback.notes);
+    }).catch(e => console.error("Failed to load previous notes:", e));
     fetchLastSessionData(workout.id).then(async data => {
+      // Derive reminders before history gap-filling: only this workout's latest session counts.
+      if (!cancelled) setPreviousWeightSuggestions(sessionWeightRecommendations(workout.exercises, data));
       // Pre-select attachment used last session for each cable exercise
       const preSelected: Record<string, string> = {};
       (workout.exercises || []).forEach(ex => {
@@ -574,6 +584,7 @@ export default function WorkoutSession() {
         }
       }
 
+      if (cancelled) return;
       setLastSessionData(data);
       if (Object.keys(preSelected).length > 0) {
         // Keep real user/resumed choices, but don't let blank autosave values
@@ -586,21 +597,10 @@ export default function WorkoutSession() {
       applyHistoricalVariantSelections(historicalSelections);
     }).catch((e) => console.error("Failed to load last-session data:", e));
     try {
-      const saved = localStorage.getItem(`exercise-notes-${workout.id}`);
-      if (saved) setLastExerciseNotes(JSON.parse(saved));
-    } catch {}
-    try {
       const savedSubs = localStorage.getItem(`exercise-subs-${workout.id}`);
       if (savedSubs) setLastSubstitutions(JSON.parse(savedSubs));
     } catch {}
-    try {
-      const suggestions = localStorage.getItem(`weight-up-${workout.id}`);
-      if (suggestions) setWeightUpSuggestions(JSON.parse(suggestions));
-    } catch {}
-    try {
-      const downSuggestions = localStorage.getItem(`weight-down-${workout.id}`);
-      if (downSuggestions) setWeightDownSuggestions(JSON.parse(downSuggestions));
-    } catch {}
+    return () => { cancelled = true; };
   }, [workout, addedAccessories, addedExercises, applyHistoricalVariantSelections]);
 
   // Compute all exercises including accessories
@@ -1270,15 +1270,6 @@ export default function WorkoutSession() {
 
   const handleFinish = () => {
     if (!workout) return;
-    const notesToSave = Object.fromEntries(
-      Object.entries(exerciseNotes).filter(([_, v]) => v.trim())
-    );
-    // Always overwrite so stale notes from a previous session are cleared
-    if (Object.keys(notesToSave).length > 0) {
-      localStorage.setItem(`exercise-notes-${workout.id}`, JSON.stringify(notesToSave));
-    } else {
-      localStorage.removeItem(`exercise-notes-${workout.id}`);
-    }
     // Save substitute map so next session can show a visual cue
     const subMap: Record<string, { subName: string; subId: string }> = {};
     Object.entries(exerciseOverrides).forEach(([origId, override]) => {
@@ -1290,16 +1281,6 @@ export default function WorkoutSession() {
       localStorage.setItem(`exercise-subs-${workout.id}`, JSON.stringify(subMap));
     } else {
       localStorage.removeItem(`exercise-subs-${workout.id}`);
-    }
-    if (Object.keys(weightUpSuggestions).length > 0) {
-      localStorage.setItem(`weight-up-${workout.id}`, JSON.stringify(weightUpSuggestions));
-    } else {
-      localStorage.removeItem(`weight-up-${workout.id}`);
-    }
-    if (Object.keys(weightDownSuggestions).length > 0) {
-      localStorage.setItem(`weight-down-${workout.id}`, JSON.stringify(weightDownSuggestions));
-    } else {
-      localStorage.removeItem(`weight-down-${workout.id}`);
     }
     setShowFeedback(true);
   };
@@ -1371,6 +1352,10 @@ export default function WorkoutSession() {
       }),
       effortRating: effortRating > 0 ? effortRating : undefined,
       sessionNotes: sessionNotes.trim() || undefined,
+      exerciseFeedback: {
+        notes: Object.fromEntries(Object.entries(exerciseNotes).filter(([, note]) => note.trim())),
+        ...sessionWeightRecommendations(allExercises, Object.fromEntries(Object.entries(setLogs).map(([id, sets]) => [id, sets.filter(s => s.completed && (s.setType ?? "working") === "working")]))),
+      },
       startedAt: startedAtRef.current ?? undefined,
       avgHr: null,
       maxHr: (() => {
@@ -1641,17 +1626,17 @@ export default function WorkoutSession() {
           </div>
 
           {/* Weight increase reminders from last session */}
-          {Object.keys(weightUpSuggestions).length > 0 && (
+          {Object.keys(previousWeightSuggestions.weightUp).length > 0 && (
             <div className="glass-card rounded-xl p-3 border border-primary/30 bg-primary/5 space-y-1.5">
               <div className="flex items-center gap-1.5 text-xs font-semibold text-primary">
                 <TrendingUp className="h-3.5 w-3.5" />
                 <span>Weight increase suggested</span>
               </div>
-              {Object.entries(weightUpSuggestions).map(([exId, setIdxs]) => {
+              {Object.entries(previousWeightSuggestions.weightUp).map(([exId, setIdxs]) => {
                 const exName = workout.exercises.find(e => e.id === exId)?.name || resolveExerciseName(exId);
                 return (
                   <p key={exId} className="text-[11px] text-muted-foreground">
-                    <span className="font-medium text-foreground">{exName}</span> — Set{setIdxs.length > 1 ? "s" : ""} {setIdxs.map(s => s + 1).join(", ")} hit 12+ reps last time
+                    <span className="font-medium text-foreground">{exName}</span> — Set{setIdxs.length > 1 ? "s" : ""} {setIdxs.map(s => s + 1).join(", ")} reached the top of the rep range last session
                   </p>
                 );
               })}
@@ -1659,17 +1644,17 @@ export default function WorkoutSession() {
           )}
 
           {/* Weight decrease reminders from last session */}
-          {Object.keys(weightDownSuggestions).length > 0 && (
+          {Object.keys(previousWeightSuggestions.weightDown).length > 0 && (
             <div className="glass-card rounded-xl p-3 border border-destructive/30 bg-destructive/5 space-y-1.5">
               <div className="flex items-center gap-1.5 text-xs font-semibold text-destructive">
                 <TrendingDown className="h-3.5 w-3.5" />
                 <span>Weight decrease suggested</span>
               </div>
-              {Object.entries(weightDownSuggestions).map(([exId, setIdxs]) => {
+              {Object.entries(previousWeightSuggestions.weightDown).map(([exId, setIdxs]) => {
                 const exName = workout.exercises.find(e => e.id === exId)?.name || resolveExerciseName(exId);
                 return (
                   <p key={exId} className="text-[11px] text-muted-foreground">
-                    <span className="font-medium text-foreground">{exName}</span> — Set{setIdxs.length > 1 ? "s" : ""} {setIdxs.map(s => s + 1).join(", ")} under 8 reps last time
+                    <span className="font-medium text-foreground">{exName}</span> — Set{setIdxs.length > 1 ? "s" : ""} {setIdxs.map(s => s + 1).join(", ")} fell below the rep range last session
                   </p>
                 );
               })}
@@ -1889,21 +1874,22 @@ export default function WorkoutSession() {
                       className="overflow-hidden"
                     >
                       <div className="px-3 pb-3 space-y-2">
-                        {progressionsByExId[ex.id]?.pendingSuggestion && (
+                        {previousWeightSuggestions.weightUp[ex.id]?.length && progressionsByExId[getEffectiveExId(ex.id)]?.pendingSuggestion ? (
                           <ProgressionSuggestionBanner
-                            progression={progressionsByExId[ex.id]}
+                            progression={progressionsByExId[getEffectiveExId(ex.id)]}
                             onApplied={({ weight, repsLow, repsHigh }) =>
                               applyProgressionToSetLogs(ex.id, weight, repsLow, repsHigh)
                             }
                           />
-                        )}
+                        ) : null}
                         {(override?.notes || ex.notes) && (
                           <p className="text-[11px] text-primary/80 bg-primary/5 rounded-lg px-2 py-1.5">
                             {override?.notes || ex.notes}
                           </p>
                         )}
                         <textarea
-                          placeholder={lastExerciseNotes[ex.id] || "Add notes for this exercise..."}
+                          placeholder={lastExerciseNotes[ex.id] || ""}
+                          aria-label={`Notes for ${override?.name || ex.name}`}
                           value={exerciseNotes[ex.id] || ""}
                           onChange={(e) => setExerciseNotes((prev) => ({ ...prev, [ex.id]: e.target.value }))}
                           rows={1}

@@ -396,17 +396,6 @@ export async function evaluateAndStoreProgression(sets: EvalSet[]): Promise<void
       hasPrev: !!prev,
     });
 
-    // Staleness guard: clear an old pending suggestion the user already
-    // surpassed (best load this session at least as good as old target + suggestion).
-    let carriedPrev: ProgressionSuggestion | null = prev?.pending_suggestion ?? null;
-    if (carriedPrev && !pendingSuggestion) {
-      const atLeastAsGood = (a: number, b: number) => (reverse ? a <= b : a >= b);
-      const surpassed =
-        atLeastAsGood(bestLoad, Number(prev?.target_weight) || 0) &&
-        atLeastAsGood(bestLoad, carriedPrev.suggestedWeight ?? 0);
-      if (surpassed) carriedPrev = null;
-    }
-
     upserts.push({
       user_id: user.id,
       exercise_id: exId,
@@ -415,7 +404,8 @@ export async function evaluateAndStoreProgression(sets: EvalSet[]): Promise<void
 
       target_reps_low: repsLow,
       target_reps_high: repsHigh,
-      pending_suggestion: pendingSuggestion ?? carriedPrev,
+      // A new evaluation replaces an old unaccepted recommendation, including with null.
+      pending_suggestion: pendingSuggestion,
       last_evaluated_at: now,
     });
   }

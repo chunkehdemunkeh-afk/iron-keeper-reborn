@@ -21,6 +21,7 @@ export const EXERCISE_LIBRARY: LibraryExercise[] = [
   { id: "lib-4", name: "Cable Flies", muscleGroup: "Chest", equipment: "Cables", description: "Squeeze chest together with cable handles." },
   { id: "lib-5", name: "Dips", muscleGroup: "Chest", equipment: "Bodyweight", description: "Lean forward to target chest on parallel bars." },
   { id: "lib-60", name: "Pec Dec", muscleGroup: "Chest", equipment: "Machine", description: "Machine chest fly — elbows at 90°, bring arms forward and squeeze pecs hard at the peak." },
+  { id: "lib-74", name: "Converging Chest Press", muscleGroup: "Chest", equipment: "Machine", description: "Set the seat so the handles sit at chest height. Press forward and inward along the machine's converging path, then lower under control." },
 
   // Back
   { id: "lib-6", name: "Pull-Ups", muscleGroup: "Back", equipment: "Bodyweight", description: "Overhand grip, pull chin over bar." },
@@ -88,6 +89,7 @@ export const EXERCISE_LIBRARY: LibraryExercise[] = [
 
   // Full Body
   { id: "lib-45", name: "Deadlift", muscleGroup: "Full Body", equipment: "Barbell", description: "Hinge and pull bar from floor to lockout." },
+  { id: "lib-75", name: "Hex Bar Deadlift", muscleGroup: "Full Body", equipment: "Hex Bar", description: "Also called a hexbar or trap bar deadlift. Stand inside the bar, brace, grip the handles and drive through your feet to stand tall. Lower under control." },
   { id: "lib-46", name: "Clean & Press", muscleGroup: "Full Body", equipment: "Barbell", description: "Clean bar to shoulders, press overhead." },
   { id: "lib-47", name: "Kettlebell Swing", muscleGroup: "Full Body", equipment: "Kettlebell", description: "Hip-snap driven swing to chest height." },
   { id: "lib-48", name: "Burpees", muscleGroup: "Full Body", equipment: "Bodyweight", description: "Drop, push-up, jump — full body conditioning." },

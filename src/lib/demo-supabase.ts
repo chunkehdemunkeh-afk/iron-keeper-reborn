@@ -55,8 +55,7 @@ function makeBuilder(table: string) {
   let mode: "select" | "insert" | "update" | "upsert" | "delete" = "select";
   let payload: any = null;
   let upsertOpts: any = null;
-  let orderCol: string | null = null;
-  let orderAsc = true;
+  const orders: { col: string; ascending: boolean; nullsFirst: boolean }[] = [];
   let limitN: number | null = null;
   let returnSelected = false;
   let rangeFrom: number | null = null;
@@ -68,12 +67,17 @@ function makeBuilder(table: string) {
     try {
       if (mode === "select") {
         let rows = applyFilters(tableRows, filters);
-        if (orderCol) {
+        if (orders.length) {
           rows = [...rows].sort((a, b) => {
-            const av = a[orderCol!];
-            const bv = b[orderCol!];
-            if (av === bv) return 0;
-            return (av > bv ? 1 : -1) * (orderAsc ? 1 : -1);
+            for (const order of orders) {
+              const av = a[order.col];
+              const bv = b[order.col];
+              if (av === bv || (av == null && bv == null)) continue;
+              if (av == null) return order.nullsFirst ? -1 : 1;
+              if (bv == null) return order.nullsFirst ? 1 : -1;
+              return (av > bv ? 1 : -1) * (order.ascending ? 1 : -1);
+            }
+            return 0;
           });
         }
         if (limitN !== null) rows = rows.slice(0, limitN);
@@ -142,9 +146,9 @@ function makeBuilder(table: string) {
       return builder;
     },
     contains(col: string, val: any) { filters.push({ type: "contains", col, val }); return builder; },
-    order(col: string, opts?: { ascending?: boolean }) {
-      orderCol = col;
-      orderAsc = opts?.ascending !== false;
+    order(col: string, opts?: { ascending?: boolean; nullsFirst?: boolean }) {
+      const ascending = opts?.ascending !== false;
+      orders.push({ col, ascending, nullsFirst: opts?.nullsFirst ?? !ascending });
       return builder;
     },
     limit(n: number) { limitN = n; return builder; },
