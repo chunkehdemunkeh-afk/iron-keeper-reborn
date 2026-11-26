@@ -12,6 +12,15 @@ export interface ChangelogEntry {
  */
 export const changelog: ChangelogEntry[] = [
   {
+    version: "1.6.133",
+    date: "2026-11-26",
+    title: "Updates & Fixes",
+    changes: [
+      "Save preview tooling dependencies alongside verified session fixes",
+      "Keep exercise notes and weight reminders scoped to the previous session; add library movements",
+    ],
+  },
+  {
     version: "1.6.132",
     date: "2026-07-08",
     title: "Updates & Fixes",
