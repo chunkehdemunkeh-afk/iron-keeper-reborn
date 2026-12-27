@@ -10,7 +10,7 @@ export type Database = {
   // Allows to automatically instantiate createClient with right options
   // instead of createClient<Database, { PostgrestVersion: 'XX' }>(URL, KEY)
   __InternalSupabase: {
-    PostgrestVersion: "14.5"
+    PostgrestVersion: "17.1"
   }
   public: {
     Tables: {
@@ -28,6 +28,7 @@ export type Database = {
           notes: string | null
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           activity_type?: string
           calories_burned?: number | null
@@ -62,7 +63,7 @@ export type Database = {
           code: string
           coin_reward: number
           created_at: string
-          criteria: Json
+          criteria: NonNullable<Json>
           description: string
           hidden: boolean
           icon: string
@@ -70,12 +71,13 @@ export type Database = {
           tier: string
           xp_reward: number
         }
+        ComputedFields: never
         Insert: {
           category: string
           code: string
           coin_reward?: number
           created_at?: string
-          criteria: Json
+          criteria: NonNullable<Json>
           description: string
           hidden?: boolean
           icon: string
@@ -88,7 +90,7 @@ export type Database = {
           code?: string
           coin_reward?: number
           created_at?: string
-          criteria?: Json
+          criteria?: NonNullable<Json>
           description?: string
           hidden?: boolean
           icon?: string
@@ -108,6 +110,7 @@ export type Database = {
           notes: string | null
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           body_fat_pct?: number | null
           body_weight?: number | null
@@ -135,6 +138,7 @@ export type Database = {
           role: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           clan_id: string
           joined_at?: string
@@ -158,6 +162,7 @@ export type Database = {
           owner_id: string
           tag: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           description?: string | null
@@ -183,6 +188,7 @@ export type Database = {
           id: string
           joined_at: string
         }
+        ComputedFields: never
         Insert: {
           athlete_user_id: string
           coach_user_id: string
@@ -208,6 +214,7 @@ export type Database = {
           sender_id: string
           session_id: string | null
         }
+        ComputedFields: never
         Insert: {
           athlete_user_id: string
           body: string
@@ -249,6 +256,7 @@ export type Database = {
           reps: number
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           exercise_name: string
@@ -277,6 +285,7 @@ export type Database = {
           created_at: string
           invite_code: string
         }
+        ComputedFields: never
         Insert: {
           coach_user_id: string
           created_at?: string
@@ -300,6 +309,7 @@ export type Database = {
           updated_at: string
           workout_history_id: string
         }
+        ComputedFields: never
         Insert: {
           acknowledged_at?: string
           athlete_user_id: string
@@ -344,6 +354,7 @@ export type Database = {
           target: number
           title: string
         }
+        ComputedFields: never
         Insert: {
           code: string
           created_at?: string
@@ -380,6 +391,7 @@ export type Database = {
           user_id: string
           value: number
         }
+        ComputedFields: never
         Insert: {
           challenge_id: string
           id?: string
@@ -406,13 +418,14 @@ export type Database = {
           id: string
           kind: string
           name: string
-          payload: Json
+          payload: NonNullable<Json>
           price_coins: number
           rarity: string
           required_tier: string | null
           season_exclusive_id: string | null
           season_release: number | null
         }
+        ComputedFields: never
         Insert: {
           available?: boolean
           code: string
@@ -422,7 +435,7 @@ export type Database = {
           id?: string
           kind: string
           name: string
-          payload?: Json
+          payload?: NonNullable<Json>
           price_coins?: number
           rarity?: string
           required_tier?: string | null
@@ -438,7 +451,7 @@ export type Database = {
           id?: string
           kind?: string
           name?: string
-          payload?: Json
+          payload?: NonNullable<Json>
           price_coins?: number
           rarity?: string
           required_tier?: string | null
@@ -452,7 +465,7 @@ export type Database = {
           color: string
           created_at: string
           day: string
-          exercises: Json
+          exercises: NonNullable<Json>
           focus: string
           id: string
           name: string
@@ -460,11 +473,12 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           color: string
           created_at?: string
           day?: string
-          exercises: Json
+          exercises: NonNullable<Json>
           focus: string
           id: string
           name: string
@@ -476,7 +490,7 @@ export type Database = {
           color?: string
           created_at?: string
           day?: string
-          exercises?: Json
+          exercises?: NonNullable<Json>
           focus?: string
           id?: string
           name?: string
@@ -500,6 +514,7 @@ export type Database = {
           updated_at: string | null
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string | null
           date: string
@@ -546,6 +561,7 @@ export type Database = {
           water_ml: number
           weight_kg: number | null
         }
+        ComputedFields: never
         Insert: {
           calorie_goal?: number
           calories?: number
@@ -596,6 +612,7 @@ export type Database = {
           updated_at: string | null
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           ai_generated_at?: string | null
           ai_insight?: Json | null
@@ -630,19 +647,20 @@ export type Database = {
           created_at: string
           id: string
           plan: Json | null
-          signals: Json
+          signals: NonNullable<Json>
           status: string
           updated_at: string
           user_id: string
           week_end: string | null
           week_start: string | null
         }
+        ComputedFields: never
         Insert: {
           accepted_at?: string | null
           created_at?: string
           id?: string
           plan?: Json | null
-          signals: Json
+          signals: NonNullable<Json>
           status?: string
           updated_at?: string
           user_id: string
@@ -654,7 +672,7 @@ export type Database = {
           created_at?: string
           id?: string
           plan?: Json | null
-          signals?: Json
+          signals?: NonNullable<Json>
           status?: string
           updated_at?: string
           user_id?: string
@@ -672,6 +690,7 @@ export type Database = {
           user_id: string
           value: number
         }
+        ComputedFields: never
         Insert: {
           baseline?: number | null
           duel_id: string
@@ -715,6 +734,7 @@ export type Database = {
           updated_at: string
           winner_id: string | null
         }
+        ComputedFields: never
         Insert: {
           challenger_id: string
           created_at?: string
@@ -756,6 +776,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           cosmetic_code: string
           kind: string
@@ -784,6 +805,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           exercise_id: string
@@ -831,6 +853,7 @@ export type Database = {
           sugar_g: number | null
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           barcode?: string | null
           brand?: string | null
@@ -890,6 +913,7 @@ export type Database = {
           sugar_g: number | null
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           barcode?: string | null
           brand?: string | null
@@ -951,6 +975,7 @@ export type Database = {
           user_id: string
           water_goal_ml: number
         }
+        ComputedFields: never
         Insert: {
           adjust_for_activity?: boolean
           calories?: number
@@ -1000,6 +1025,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           avatar_url?: string | null
           created_at?: string
@@ -1032,6 +1058,7 @@ export type Database = {
           storage_path: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           date?: string
@@ -1062,6 +1089,7 @@ export type Database = {
           user_agent: string | null
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           auth: string
           created_at?: string
@@ -1089,7 +1117,7 @@ export type Database = {
           code: string
           coin_reward: number
           created_at: string
-          criteria: Json
+          criteria: NonNullable<Json>
           description: string
           id: string
           scope: string
@@ -1097,13 +1125,14 @@ export type Database = {
           type: string
           xp_reward: number
         }
+        ComputedFields: never
         Insert: {
           active_from?: string
           active_to?: string | null
           code: string
           coin_reward?: number
           created_at?: string
-          criteria: Json
+          criteria: NonNullable<Json>
           description: string
           id?: string
           scope?: string
@@ -1117,7 +1146,7 @@ export type Database = {
           code?: string
           coin_reward?: number
           created_at?: string
-          criteria?: Json
+          criteria?: NonNullable<Json>
           description?: string
           id?: string
           scope?: string
@@ -1137,6 +1166,7 @@ export type Database = {
           season_id: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           final_rank?: number | null
@@ -1176,6 +1206,7 @@ export type Database = {
           theme: string | null
           theme_gradient: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           ends_at: string
@@ -1215,6 +1246,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           awake_min?: number | null
           created_at?: string
@@ -1256,6 +1288,7 @@ export type Database = {
           id: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           date?: string
@@ -1278,6 +1311,7 @@ export type Database = {
           unlocked_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           badge_code: string
           id?: string
@@ -1310,6 +1344,7 @@ export type Database = {
           source: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           acquired_at?: string
           cosmetic_code: string
@@ -1336,6 +1371,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           days_per_week?: number | null
           onboarding_complete?: boolean
@@ -1371,6 +1407,7 @@ export type Database = {
           user_id: string
           xp: number
         }
+        ComputedFields: never
         Insert: {
           coins?: number
           created_at?: string
@@ -1412,6 +1449,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           completed_at?: string | null
           created_at?: string
@@ -1455,6 +1493,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           id?: string
           role: Database["public"]["Enums"]["app_role"]
@@ -1475,6 +1514,7 @@ export type Database = {
           id: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           amount_ml?: number
           created_at?: string
@@ -1504,6 +1544,7 @@ export type Database = {
           week_start: string
           went_well: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           focus_next?: string | null
@@ -1540,19 +1581,20 @@ export type Database = {
       }
       workout_drafts: {
         Row: {
-          payload: Json
+          payload: NonNullable<Json>
           updated_at: string
           user_id: string
           workout_id: string
         }
+        ComputedFields: never
         Insert: {
-          payload: Json
+          payload: NonNullable<Json>
           updated_at?: string
           user_id: string
           workout_id: string
         }
         Update: {
-          payload?: Json
+          payload?: NonNullable<Json>
           updated_at?: string
           user_id?: string
           workout_id?: string
@@ -1580,6 +1622,7 @@ export type Database = {
           workout_id: string
           workout_name: string
         }
+        ComputedFields: never
         Insert: {
           avg_hr?: number | null
           calories_burned?: number | null
@@ -1632,6 +1675,7 @@ export type Database = {
           user_id: string
           workout_history_id: string
         }
+        ComputedFields: never
         Insert: {
           bpm: number
           created_at?: string
@@ -1679,6 +1723,7 @@ export type Database = {
           weight: number
           workout_history_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           exercise_id: string
@@ -1735,6 +1780,7 @@ export type Database = {
           user_id: string
           xp: number
         }
+        ComputedFields: never
         Insert: {
           coins?: number
           created_at?: string
@@ -1760,7 +1806,7 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      become_coach: { Args: never; Returns: undefined }
+      become_coach: { Args: Record<PropertyKey, never>; Returns: undefined }
       estimate_cardio_burn: {
         Args: {
           _activity_type: string
@@ -1817,7 +1863,10 @@ export type Database = {
           user_id: string
         }[]
       }
-      get_or_create_coach_invite_code: { Args: never; Returns: string }
+      get_or_create_coach_invite_code: {
+        Args: Record<PropertyKey, never>
+        Returns: string
+      }
       get_session_volume_leaderboard: {
         Args: { p_session_type?: string; p_time_filter?: string }
         Returns: {
